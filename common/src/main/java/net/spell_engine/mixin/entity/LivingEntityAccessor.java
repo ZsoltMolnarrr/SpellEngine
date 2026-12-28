@@ -12,6 +12,8 @@ public interface LivingEntityAccessor {
     float spellEngine_getLastDamageTaken();
     @Accessor("lastDamageSource")
     DamageSource spellEngine_getLastDamageSource();
+    @Accessor("dead")
+    boolean spellEngine_isDead();
 //    @Accessor
 //    int getLastAttackedTicks();
 //    @Accessor("lastAttackedTicks")

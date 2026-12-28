@@ -54,6 +54,7 @@ import net.spell_engine.internals.cost.SpellCooldownManager;
 import net.spell_engine.internals.target.EntityRelations;
 import net.spell_engine.internals.target.SpellIntents;
 import net.spell_engine.internals.target.SpellTarget;
+import net.spell_engine.mixin.entity.LivingEntityAccessor;
 import net.spell_engine.utils.PatternMatching;
 import net.spell_engine.utils.SoundHelper;
 import net.spell_engine.utils.StatusEffectUtil;
@@ -318,6 +319,13 @@ public class SpellImpacts {
             var targetWasAlive = true;
             if (target instanceof LivingEntity livingEntity) {
                 targetWasAlive = livingEntity.isAlive();
+                // An exploding creeper is flagged `dead` while still having health, until its explosion is over.
+                // Retaliating (damage taken, shield block triggers) against it crashes NeoForge 26.1+,
+                // which asserts that damaged entities are not `dead`. (#221)
+                if (impact.action.type == Spell.Impact.Action.Type.DAMAGE
+                        && targetWasAlive && ((LivingEntityAccessor) livingEntity).spellEngine_isDead()) {
+                    return false;
+                }
             }
 
             // Power calculation
