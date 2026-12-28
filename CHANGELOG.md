@@ -3,6 +3,7 @@
 Functional changes:
 - Fixed fast projectiles missing nearby targets after a ricochet #224
 - Fixed crash when spells retaliate against an exploding creeper (NeoForge 26.1+) #221
+- Fixed server crash caused by spell clouds without a valid spell, these are now removed #228
 
 # 1.10.9
 

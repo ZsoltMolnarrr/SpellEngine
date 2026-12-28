@@ -374,7 +374,9 @@ public class SpellCloud extends Entity implements Ownable {
         nbt.putInt(NBTKey.TIME_TO_LIVE.key, this.timeToLive);
         nbt.putInt(NBTKey.SPAWN_DURATION.key, this.spawnDuration);
         nbt.putInt(NBTKey.DESPAWN_DURATION.key, this.despawnDuration);
-        nbt.putString(NBTKey.SPELL_ID.key, this.spellId.toString());
+        if (this.spellId != null) {
+            nbt.putString(NBTKey.SPELL_ID.key, this.spellId.toString());
+        }
         nbt.putInt(NBTKey.DATA_INDEX.key, this.dataIndex);
         var cm = new NbtCompound();
         cm.putFloat("RadiusAdd", cloudModifier.radius_add);
@@ -397,7 +399,11 @@ public class SpellCloud extends Entity implements Ownable {
         super.tick();
         var cloudData = this.getCloudData();
         if (cloudData == null) {
-            // this.discard();
+            // No (valid) spell, for example: summoned by command, or the spell no longer exists.
+            // Server only, the client may be yet to receive the spell id.
+            if (!this.getWorld().isClient) {
+                this.discard();
+            }
             return;
         }
         var world = this.getWorld();
@@ -506,13 +512,16 @@ public class SpellCloud extends Entity implements Ownable {
     @Nullable public Spell.Delivery.Cloud getCloudData() {
         var spellEntry = getSpellEntry();
         if (spellEntry != null) {
-            var spell = spellEntry.value();
-            return spell.deliver.clouds.get(dataIndex);
+            var clouds = spellEntry.value().deliver.clouds;
+            if (clouds != null && dataIndex >= 0 && dataIndex < clouds.size()) {
+                return clouds.get(dataIndex);
+            }
         }
         return null;
     }
 
     @Nullable public RegistryEntry<Spell> getSpellEntry() {
+        if (this.spellId == null) { return null; }
         return SpellRegistry.from(this.getWorld()).getEntry(this.spellId).orElse(null);
     }
 }
