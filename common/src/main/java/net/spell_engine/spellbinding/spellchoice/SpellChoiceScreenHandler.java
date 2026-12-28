@@ -120,6 +120,7 @@ public class SpellChoiceScreenHandler extends ScreenHandler {
 
     @Override
     public boolean onButtonClick(PlayerEntity player, int id) {
+        if (id < 0 || id >= MAXIMUM_SPELL_COUNT) { return false; }
         try {
             // Get synced spell ID
             var rawId = spellId[id];

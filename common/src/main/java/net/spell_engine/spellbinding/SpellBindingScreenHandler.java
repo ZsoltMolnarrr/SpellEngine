@@ -213,7 +213,8 @@ public class SpellBindingScreenHandler extends ScreenHandler {
     @Override
     public boolean onButtonClick(PlayerEntity player, int id) {
         this.creative = player.isCreative();
-        if (id == INIT_SYNC_ID) { return false; }
+        // Also covers INIT_SYNC_ID, which 1.20.1 truncates to a signed byte over the network
+        if (id < 0 || id >= MAXIMUM_SPELL_COUNT) { return false; }
         try {
             var mode = SpellBinding.Mode.values()[this.mode[0]];
             var rawId = spellId[id];
