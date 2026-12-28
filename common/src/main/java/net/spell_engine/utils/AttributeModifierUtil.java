@@ -34,8 +34,9 @@ import java.util.UUID;
 /// - Modifiers are UUID-keyed here; every modern `Identifier` id goes through {@link #modifier(Identifier, double, EntityAttributeModifier.Operation)}
 ///   (UUID = `ModifierDefinitions.uuid(id)`, name = `id.toString()`), so ids stay stable and reversible.
 /// - Per-item modifier defaults (the 1.21 `Item.Settings#attributeModifiers(...)`) are registered with
-///   {@link #setItemModifiers(Item, ItemAttributeModifiers)} and served by `ItemStackAttributeModifiersMixin`
-///   for any item class, and directly by items implementing {@link ConfigurableAttributes}.
+///   {@link #setItemModifiers(Item, ItemAttributeModifiers)} and served by `ItemAttributeDefaultsMixin`
+///   for vanilla item classes (and subclasses inheriting their `getAttributeModifiers`), and directly by items
+///   implementing {@link ConfigurableAttributes}.
 public class AttributeModifierUtil {
 
     // MARK: Modifier construction
@@ -111,6 +112,7 @@ public class AttributeModifierUtil {
 
     /// Registers the attribute modifiers every stack of `item` carries (unless the stack has its own
     /// `AttributeModifiers` NBT). Items implementing {@link ConfigurableAttributes} are also handed the value directly.
+    /// Item classes with their own `Item#getAttributeModifiers` override must implement it, otherwise the override wins.
     public static void setItemModifiers(Item item, ItemAttributeModifiers modifiers) {
         itemModifiers.put(item, modifiers);
         if (item instanceof ConfigurableAttributes configurable) {

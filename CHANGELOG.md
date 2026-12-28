@@ -14,6 +14,8 @@
 > **Back up your world before updating.**
 
 - Fixed error log spam when opening the Spell Binding Table on servers #231
+- Fixed attribute modifiers added by other mods (such as Apotheosis gems and affixes) being lost on RPG Series equipment #223
+- API: item classes with their own `getAttributeModifiers` override must implement `ConfigurableAttributes` to be served by `AttributeModifierUtil.setItemModifiers`
 
 # 1.10.10+1.20.1
 > ### ⚠️ Read this before updating
