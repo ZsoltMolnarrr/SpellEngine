@@ -616,7 +616,12 @@ public class SpellProjectile extends ProjectileEntity implements FlyingSpellEnti
                 .subtract(this.getPos().add(0, this.getHeight() / 2F, 0));
         var newVelocity = distanceVector.normalize().multiply(this.getVelocity().length());
         this.setVelocity(newVelocity);
+        ProjectileUtil.setRotationFromVelocity(this, 0.2F);
         this.velocityDirty = true;
+        // This tick's hit check is already done, travelling now would skip past anything within one step.
+        // Only when there is something to hit, stay for this tick, and let the next hit check handle it.
+        var upcomingHit = ProjectileUtil.getCollision(this, entity -> canHit(entity) && !impactHistory.contains(entity.getId()));
+        this.skipTravel = upcomingHit.getType() != HitResult.Type.MISS;
 
         this.perks.ricochet -= 1;
         if (this.perks.bounce_ricochet_sync) {
