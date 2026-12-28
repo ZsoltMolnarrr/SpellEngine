@@ -1,3 +1,9 @@
+# 1.10.10
+
+Functional changes:
+- Fixed fast projectiles missing nearby targets after a ricochet #224
+- Fixed crash when spells retaliate against an exploding creeper (NeoForge 26.1+) #221
+
 # 1.10.9
 
 API changes:
